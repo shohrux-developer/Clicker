@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamster Kombat · Aylanma Hamster</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+            background: #0a0612;
+        }
+
+        /* CHEKSIZ BACKGROUND ANIMATSIYALAR */
+        .infinite-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        /* Aylanuvchi galaktika */
+        .galaxy {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, #ff3366, #ffaa33, #33ff99, #3399ff, #9933ff, #ff3366);
+            animation: rotateGalaxy 30s linear infinite;
+            opacity: 0.15;
+            top: -50%;
+            left: -50%;
+            filter: blur(50px);
+        }
+
+        @keyframes rotateGalaxy {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Uchar yulduzlar */
+        .shooting-stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+            animation: shoot 4s linear infinite;
+            opacity: 0;
+            transform: rotate(45deg);
+        }
+
+        .shooting-star::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: -3px;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 20px gold;
+        }
+
+        @keyframes shoot {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateX(100vw) translateY(100vh) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        /* Harakatlanuvchi to'lqinlar */
+        .waves {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .wave-line {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 20px,
+                rgba(255, 100, 0, 0.1) 20px,
+                rgba(255, 200, 0, 0.1) 40px
+            );
+            animation: waveMove 8s linear infinite;
+            transform: skewY(-5deg);
+        }
+
+        .wave-line2 {
+            top: 30%;
+            animation-delay: -2s;
+            opacity: 0.3;
+        }
+
+        .wave-line3 {
+            top: 60%;
+            animation-delay: -4s;
+            opacity: 0.2;
+        }
+
+        @keyframes waveMove {
+            from { transform: skewY(-5deg) translateX(-50%); }
+            to { transform: skewY(-5deg) translateX(0%); }
+        }
+
+        /* Energiya maydoni */
+        .energy-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(255,100,0,0.2) 0%, transparent 50%);
+            animation: pulseEnergy 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseEnergy {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.5); opacity: 0.6; }
+        }
+
+        /* Kvant zarralari */
+        .quantum-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .quantum {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: cyan;
+            border-radius: 50%;
+            box-shadow: 0 0 15px cyan;
+            animation: quantumFloat 10s linear infinite;
+        }
+
+        @keyframes quantumFloat {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translate(100px, -100px) scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* asosiy karta */
+        .game-card {
+            background: rgba(20, 15, 30, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 140, 0, 0.35);
+            border-radius: 3.5rem;
+            padding: 2rem 2rem 2.5rem 2rem;
+            width: min(550px, 98%);
+            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.7);
+            transition: all 0.3s;
+            position: relative;
+            z-index: 10;
+            border-width: 2px;
+        }
+
+        /* stat panel */
+        .stats-panel {
+            background: rgba(12, 8, 18, 0.9);
+            border-radius: 2.5rem;
+            padding: 1.5rem 1.8rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--main-color, #ff7700);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.6), 0 0 20px var(--main-color, #ff7700);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffdbb5;
+            text-shadow: 0 2px 5px #ff7b00b0;
+        }
+
+        .level-box {
+            background: #2f1d3a;
+            padding: 0.6rem 1.5rem;
+            border-radius: 3rem;
+            font-weight: 700;
+            font-size: 1.4rem;
+            border: 1px solid var(--main-color, #ffa44b);
+            box-shadow: 0 0 15px var(--main-color, #ff7b00);
+            color: #ffe7b0;
+            transition: all 0.3s;
+        }
+
+        .score-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .count {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1;
+            background: var(--text-glow, linear-gradient(135deg, #ffd966, #ffaa33));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px var(--main-color, #ff9900);
+        }
+
+        /* HAMSTER (faqat hamster) */
+        .hamster-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 1rem 0 2rem;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .hamster-wrapper:active {
+            transform: scale(0.95);
+        }
+
+        .hamster-glow {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hamster-glow::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--main-color, #ff7700) 0%, transparent 70%);
+            opacity: 0.6;
+            animation: pulseGlow 3s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.3); opacity: 0.3; }
+        }
+
+        .hamster-glow img {
+            width: 320px;
+            max-width: 75vw;
+            filter: drop-shadow(0 0 15px var(--main-color, #ff7700)) drop-shadow(0 0 35px var(--second-color, #ff4500));
+            transition: filter 0.1s ease-out, transform 0.1s ease;
+            border-radius: 50%;
+            animation: hamsterRotate 8s linear infinite;
+            animation-play-state: running;
+        }
+
+        /* HAMSTER AYLANISHI */
+        @keyframes hamsterRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* progress bar */
+        .progress-section {
+            margin: 1.5rem 0 0.5rem;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            color: #ffca92;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .progress-bar-bg {
+            height: 20px;
+            background: #1a1122;
+            border-radius: 40px;
+            padding: 3px;
+            border: 1px solid var(--main-color, #ff7b24);
+            box-shadow: 0 0 10px var(--main-color, #ff5e00) inset;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--progress-start, #ffb347), var(--main-color, #ff7700), var(--second-color, #ff5500));
+            border-radius: 30px;
+            transition: width 0.25s ease;
+            box-shadow: 0 0 12px var(--main-color, #ffaa33);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shine 1.5s infinite;
+        }
+
+        @keyframes shine {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+
+        /* +1 animatsiyalar */
+        .floating-plus-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .float-plus {
+            position: absolute;
+            font-weight: 900;
+            font-size: 2.2rem;
+            color: white;
+            text-shadow: 0 0 20px currentColor, 0 0 40px currentColor;
+            animation: floatAndRotate 1.2s ease-out forwards;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 1000;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,200,0,0.8));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            padding: 0.2rem 0.5rem;
+        }
+
+        @keyframes floatAndRotate {
+            0% { opacity: 1; transform: translateY(0) scale(0.5) rotate(0deg); }
+            30% { opacity: 1; transform: translateY(-40px) scale(1.4) rotate(180deg); }
+            70% { opacity: 0.9; transform: translateY(-100px) scale(1.2) rotate(360deg); }
+            100% { opacity: 0; transform: translateY(-160px) scale(0.8) rotate(540deg); }
+        }
+
+        /* Bosib turish indikatori */
+        .holding-indicator {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 115, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            color: white;
+            font-size: 0.9rem;
+            border: 1px solid orange;
+            box-shadow: 0 0 20px orange;
+            z-index: 100;
+            transition: opacity 0.3s;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .holding-indicator.active {
+            opacity: 1;
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 0 20px orange; }
+            to { box-shadow: 0 0 40px #ffaa00; }
+        }
+
+        /* footer */
+        .hint {
+            color: #9f88b0;
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            background: rgba(0,0,0,0.3);
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--main-color, #ff8c3f30);
+            z-index: 10;
+            position: relative;
+        }
+
+        .hint span {
+            color: var(--main-color, #ffbc6e);
+            font-weight: 700;
+        }
+
+        /* Ranglar */
+        .color-normal { --main-color: #ff7700; --second-color: #ff4500; --text-glow: linear-gradient(135deg, #ffd966, #ffaa33); --progress-start: #ffb347; }
+        .color-gold { --main-color: #ffd700; --second-color: #ffaa00; --text-glow: linear-gradient(135deg, #fff0b0, #ffcc00); --progress-start: #fff0a0; }
+        .color-blue { --main-color: #00a8ff; --second-color: #0066ff; --text-glow: linear-gradient(135deg, #aaddff, #0088ff); --progress-start: #6ab0ff; }
+        .color-green { --main-color: #00ff88; --second-color: #00cc66; --text-glow: linear-gradient(135deg, #aaffcc, #00dd88); --progress-start: #88ffaa; }
+        .color-purple { --main-color: #bb44ff; --second-color: #9933ff; --text-glow: linear-gradient(135deg, #eebbff, #aa44ff); --progress-start: #ddaaff; }
+        .color-pink { --main-color: #ff66b2; --second-color: #ff3388; --text-glow: linear-gradient(135deg, #ffccdd, #ff66aa); --progress-start: #ffb3d9; }
+        .color-red { --main-color: #ff4444; --second-color: #ff0000; --text-glow: linear-gradient(135deg, #ffaaaa, #ff4444); --progress-start: #ff9999; }
+        .color-rainbow { --main-color: #ffaa00; --second-color: #ff5500; --text-glow: linear-gradient(135deg, #ff0000, #ff9900, #ffff00, #33ff33, #3399ff, #9933ff); --progress-start: #ff6b6b; }
+    </style>
+</head>
+<body>
+    <!-- CHEKSIZ BACKGROUND ANIMATSIYALAR -->
+    <div class="infinite-bg">
+        <div class="galaxy"></div>
+        <div class="shooting-stars" id="shootingStars"></div>
+        <div class="waves">
+            <div class="wave-line"></div>
+            <div class="wave-line wave-line2"></div>
+            <div class="wave-line wave-line3"></div>
+        </div>
+        <div class="energy-field"></div>
+        <div class="quantum-particles" id="quantumParticles"></div>
+    </div>
+
+    <div class="game-card color-normal" id="gameCard">
+        <!-- stats header -->
+        <div class="stats-panel">
+            <div class="level-box" id="levelDisplay">1-daraja</div>
+            <div class="score-box">
+                <span class="score-label">hamstercoin</span>
+                <span class="count" id="counterDisplay">0</span>
+            </div>
+        </div>
+
+        <!-- FAQAT HAMSTER -->
+        <div class="hamster-wrapper" id="hamsterArea">
+            <div class="hamster-glow">
+                <img id="hamsterImage" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23f0b300' stroke='%23ff8c00' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23ffd966' stroke='%23b35e00' stroke-width='2'/%3E%3Ctext x='50' y='70' font-size='42' text-anchor='middle' fill='%23a45200' font-weight='bold' dy='.3em'%3E🐹%3C/text%3E%3C/svg%3E" alt="hamster">
+            </div>
+        </div>
+
+        <!-- progress bar -->
+        <div class="progress-section">
+            <div class="progress-info">
+                <span>⚡ keyingi daraja</span>
+                <span id="progressText">0 / 10</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- suzuvchi +1 lar -->
+    <div class="floating-plus-container" id="floatContainer"></div>
+
+    <!-- Bosib turish indikatori -->
+    <div class="holding-indicator" id="holdingIndicator">
+        🔥 BOSIB TURIBDI · +1 har 100ms
+    </div>
+
+    <div class="hint">
+        <span id="colorHint">🐹 NORMAL RANG</span> · bosib tursangiz ham ishlaydi
+    </div>
+
+    <script>
+        (function() {
+            // state
+            let counter = 0;
+            let level = 1;
+            let isHolding = false;
+            let holdInterval = null;
+            
+            // DOM elements
+            const counterEl = document.getElementById('counterDisplay');
+            const levelEl = document.getElementById('levelDisplay');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const hamsterImg = document.getElementById('hamsterImage');
+            const hamsterArea = document.getElementById('hamsterArea');
+            const floatContainer = document.getElementById('floatContainer');
+            const gameCard = document.getElementById('gameCard');
+            const colorHint = document.getElementById('colorHint');
+            const holdingIndicator = document.getElementById('holdingIndicator');
+            
+            // Ranglar
+            const colorClasses = [
+                { class: 'color-normal', name: '🔥 NORMAL', color: '#ff7700', threshold: 0 },
+                { class: 'color-gold', name: '👑 OLTIN', color: '#ffd700', threshold: 100 },
+                { class: 'color-blue', name: '💎 KO\'K', color: '#00a8ff', threshold: 200 },
+                { class: 'color-green', name: '🌿 YASHIL', color: '#00ff88', threshold: 300 },
+                { class: 'color-purple', name: '🔮 SIRLI', color: '#bb44ff', threshold: 400 },
+                { class: 'color-pink', name: '🌸 PUSHTI', color: '#ff66b2', threshold: 500 },
+                { class: 'color-red', name: '❤️ QIZIL', color: '#ff4444', threshold: 600 },
+                { class: 'color-rainbow', name: '🌈 RANGBARANG', color: 'rainbow', threshold: 700 }
+            ];
+            
+            // Background elementlar
+            function createShootingStars() {
+                const container = document.getElementById('shootingStars');
+                for (let i = 0; i < 10; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'shooting-star';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 4 + 's';
+                    container.appendChild(star);
+                }
+            }
+            
+            function createQuantumParticles() {
+                const container = document.getElementById('quantumParticles');
+                for (let i = 0; i < 30; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'quantum';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.top = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 10 + 's';
+                    particle.style.animationDuration = 5 + Math.random() * 10 + 's';
+                    particle.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    container.appendChild(particle);
+                }
+            }
+            
+            // Rangni threshold bo'yicha o'zgartirish
+            function updateColorByCounter(value) {
+                let selectedClass = colorClasses[0];
+                for (let i = colorClasses.length - 1; i >= 0; i--) {
+                    if (value >= colorClasses[i].threshold) {
+                        selectedClass = colorClasses[i];
+                        break;
+                    }
+                }
+                
+                colorClasses.forEach(c => gameCard.classList.remove(c.class));
+                gameCard.classList.add(selectedClass.class);
+                colorHint.textContent = `🐹 ${selectedClass.name}`;
+                
+                // Hamster rangi
+                if (selectedClass.color === 'rainbow') {
+                    hamsterImg.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23f0b300' stroke='%23ff8c00' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23ffd966' stroke='%23b35e00' stroke-width='2'/%3E%3Ctext x='50' y='70' font-size='42' text-anchor='middle' fill='%23ff00ff' font-weight='bold' dy='.3em'%3E🌈%3C/text%3E%3C/svg%3E";
+                } else {
+                    let colorHex = selectedClass.color.replace('#', '');
+                    hamsterImg.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23f0b300' stroke='%23ff8c00' stroke-width='5'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23ffd966' stroke='%23b35e00' stroke-width='2'/%3E%3Ctext x='50' y='70' font-size='42' text-anchor='middle' fill='%23" + colorHex + "' font-weight='bold' dy='.3em'%3E🐹%3C/text%3E%3C/svg%3E";
+                }
+            }
+
+            // Daraja threshold
+            const getRequiredForLevel = (lvl) => {
+                if (lvl === 1) return 10;
+                if (lvl === 2) return 30;
+                if (lvl === 3) return 60;
+                if (lvl === 4) return 100;
+                if (lvl === 5) return 150;
+                if (lvl === 6) return 220;
+                if (lvl === 7) return 300;
+                if (lvl === 8) return 400;
+                if (lvl === 9) return 520;
+                return 650 + (lvl - 10) * 200;
+            };
+
+            // Darajani yangilash
+            function updateLevelAndProgress() {
+                let newLevel = 1;
+                let required = getRequiredForLevel(1);
+                while (counter >= required) {
+                    newLevel++;
+                    required = getRequiredForLevel(newLevel);
+                }
+                level = Math.max(1, newLevel);
+                
+                levelEl.textContent = `${level}-daraja`;
+
+                let prevRequired = level === 1 ? 0 : getRequiredForLevel(level - 1);
+                let nextRequired = getRequiredForLevel(level);
+                
+                let currentProgress = counter - prevRequired;
+                let maxProgress = nextRequired - prevRequired;
+                
+                let percent = (currentProgress / maxProgress) * 100;
+                if (percent > 100) percent = 100;
+                if (percent < 0) percent = 0;
+                
+                progressFill.style.width = `${percent}%`;
+                progressText.innerText = `${currentProgress} / ${maxProgress}`;
+            }
+
+            // +1 animatsiya
+            function spawnFloatingPlus(clientX, clientY, value = 1, isSpecial = false) {
+                let x = clientX;
+                let y = clientY;
+
+                if (!x || !y) {
+                    const rect = hamsterImg.getBoundingClientRect();
+                    x = rect.left + rect.width / 2 + (Math.random() - 0.5) * 100;
+                    y = rect.top + rect.height / 2 + (Math.random() - 0.5) * 50;
+                }
+
+                const plus = document.createElement('div');
+                plus.className = 'float-plus';
+                
+                if (isSpecial) {
+                    plus.textContent = `🌟 +${value}`;
+                    plus.style.fontSize = '3rem';
+                } else {
+                    plus.textContent = `+${value}`;
+                }
+                
+                plus.style.left = x + 'px';
+                plus.style.top = y + 'px';
+                plus.style.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                
+                floatContainer.appendChild(plus);
+                setTimeout(() => plus.remove(), 1200);
+            }
+
+            // Bosish funksiyasi
+            function processClick(event) {
+                let clientX, clientY;
+                
+                if (event) {
+                    if (event.type === 'touchstart' || event.type === 'touchmove') {
+                        const touch = event.touches ? event.touches[0] : event;
+                        if (touch) {
+                            clientX = touch.clientX;
+                            clientY = touch.clientY;
+                        }
+                    } else {
+                        clientX = event.clientX;
+                        clientY = event.clientY;
+                    }
+                }
+
+                const oldCounter = counter;
+                counter += 1;
+                counterEl.innerText = counter;
+
+                // Animatsiya
+                spawnFloatingPlus(clientX, clientY, 1, counter % 100 === 0);
+
+                // Hamster effekti
+                hamsterImg.style.transform = 'scale(1.1) rotate(15deg)';
+                hamsterImg.style.filter = 'brightness(1.5) drop-shadow(0 0 30px currentColor)';
+                setTimeout(() => {
+                    hamsterImg.style.transform = 'scale(1) rotate(0deg)';
+                    hamsterImg.style.filter = 'drop-shadow(0 0 15px currentColor) drop-shadow(0 0 35px currentColor)';
+                }, 150);
+
+                // Rang va daraja yangilash
+                updateColorByCounter(counter);
+                updateLevelAndProgress();
+
+                // Level o'zgarganda anim
+                if (oldCounter < getRequiredForLevel(level) && counter >= getRequiredForLevel(level)) {
+                    levelEl.style.transform = 'scale(1.3)';
+                    setTimeout(() => levelEl.style.transform = 'scale(1)', 200);
+                }
+            }
+
+            // HOLD (bosib turish) funksiyalari
+            function startHolding(event) {
+                event.preventDefault();
+                if (isHolding) return;
+                
+                isHolding = true;
+                holdingIndicator.classList.add('active');
+                
+                // Darhol bir marta bosish
+                processClick(event);
+                
+                // Intervalni boshlash (har 100ms da)
+                if (holdInterval) clearInterval(holdInterval);
+                holdInterval = setInterval(() => {
+                    if (isHolding) {
+                        processClick(event);
+                    }
+                }, 100);
+            }
+            
+            function stopHolding() {
+                isHolding = false;
+                holdingIndicator.classList.remove('active');
+                if (holdInterval) {
+                    clearInterval(holdInterval);
+                    holdInterval = null;
+                }
+            }
+
+            // Event Listeners - FAQAT hamsterda
+            hamsterArea.addEventListener('mousedown', startHolding);
+            hamsterArea.addEventListener('mouseup', stopHolding);
+            hamsterArea.addEventListener('mouseleave', stopHolding);
+            
+            // Touch events
+            hamsterArea.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                startHolding(e);
+            });
+            hamsterArea.addEventListener('touchend', stopHolding);
+            hamsterArea.addEventListener('touchcancel', stopHolding);
+            
+            // Bir marta bosish uchun (agar tez bosilsa)
+            hamsterArea.addEventListener('click', (e) => {
+                if (!isHolding) {
+                    processClick(e);
+                }
+            });
+
+            // Boshlang'ich sozlamalar
+            createShootingStars();
+            createQuantumParticles();
+            updateColorByCounter(0);
+            updateLevelAndProgress();
+        })();
+    </script>
+</body>
+</html>
